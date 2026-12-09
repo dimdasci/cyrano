@@ -22,7 +22,7 @@ final class ScriptedEngine: CorrectionEngine {
     let answer = state.withLock { state -> String? in
       state.calls.append(call)
       if call.instructions.hasPrefix("You explain") {
-        return #"{"items":[{"id":1,"category":"grammar","reason":"Subject-verb agreement."}]}"#
+        return #"{"items":[{"ids":[1],"category":"grammar","reason":"Subject-verb agreement."}]}"#
       }
       guard !state.failsFix else { return nil }
       let text = state.fixes.removeFirst()

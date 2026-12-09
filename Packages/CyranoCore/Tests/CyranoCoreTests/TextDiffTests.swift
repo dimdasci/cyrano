@@ -14,17 +14,17 @@ import Testing
     #expect(diff.changes.map(\.words) == [["noted", "noticed"]])
   }
 
-  @Test func changesSeparatedByOneWordAreMerged() {
-    let diff = TextDiff(
-      old: "this PRs actually didn't relate", new: "these PRs actually weren't related")
+  /// Every kept word separates edits: Explain decides which of them are one rephrasing (04 §2).
+  @Test func aKeptWordSeparatesEdits() {
+    let politeness = TextDiff(
+      old: "piensa una persona", new: "por favor, piensa en una persona")
+    let rephrasing = TextDiff(
+      old: "Tell me if something is ready.", new: "Please let me know if anything is ready.")
+    #expect(politeness.changes.map(\.words) == [["", "por favor,"], ["", "en"]])
     #expect(
-      diff.changes.map(\.words) == [
-        ["this", "these"],
-        ["didn't relate", "weren't related"],
+      rephrasing.changes.map(\.words) == [
+        ["Tell", "Please let"], ["", "know"], ["something", "anything"],
       ])
-
-    let merged = TextDiff(old: "a b c d", new: "x b y d")
-    #expect(merged.changes.map(\.words) == [["a b c", "x b y"]])
   }
 
   @Test func changesAreNotMergedAcrossAParagraph() {
@@ -46,8 +46,8 @@ import Testing
   }
 
   @Test func changesAreNotMergedAcrossALineBreak() {
-    let diff = TextDiff(old: "check a logs\nwrite me", new: "check the logs\nlet me know")
-    #expect(diff.changes.map(\.words) == [["a", "the"], ["write me", "let me know"]])
+    let diff = TextDiff(old: "check a\nlogs write", new: "check the\nreports logs write")
+    #expect(diff.changes.map(\.words) == [["a", "the"], ["", "reports"]])
   }
 
   @Test func rejectingAChangeNextToAParagraphKeepsTheOtherOne() throws {

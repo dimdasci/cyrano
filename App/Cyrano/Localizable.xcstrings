@@ -541,22 +541,6 @@
         }
       }
     },
-    "Author: %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autor: %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Автор: %@"
-          }
-        }
-      }
-    },
     "Auto" : {
       "localizations" : {
         "es" : {
@@ -1248,18 +1232,18 @@
         }
       }
     },
-    "Docs: %@" : {
+    "Documentation" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Documentación: %@"
+            "value" : "Documentación"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Документация: %@"
+            "value" : "Документация"
           }
         }
       }
@@ -1736,22 +1720,6 @@
         }
       }
     },
-    "License: %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Licencia: %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Лицензия: %@"
-          }
-        }
-      }
-    },
     "Main instructions for every check and dialog message" : {
       "localizations" : {
         "es" : {
@@ -1796,6 +1764,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Модели"
+          }
+        }
+      }
+    },
+    "Named after Cyrano de Bergerac, who wrote letters for Christian and helped him say it beautifully." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lleva el nombre de Cyrano de Bergerac, que escribía las cartas de Christian y le ayudaba a decir las cosas con belleza."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назван в честь Сирано де Бержерака: он писал письма за Кристиана и помогал ему говорить красиво."
           }
         }
       }
@@ -1860,6 +1844,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "или вставьте ⌘V / перетащите изображения"
+          }
+        }
+      }
+    },
+    "Original text" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto original"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исходный текст"
           }
         }
       }
@@ -2596,18 +2596,18 @@
         }
       }
     },
-    "Source: %@" : {
+    "Source Code" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Código fuente: %@"
+            "value" : "Código fuente"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Исходный код: %@"
+            "value" : "Исходный код"
           }
         }
       }

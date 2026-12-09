@@ -10,9 +10,9 @@ enum ExplainCall {
         "type": "array",
         "items": [
           "type": "object", "additionalProperties": false,
-          "required": ["id", "category", "reason"],
+          "required": ["ids", "category", "reason"],
           "properties": [
-            "id": ["type": "integer"],
+            "ids": ["type": "array", "items": ["type": "integer"]],
             "category": [
               "type": "string",
               "enum": ["grammar", "spelling", "punctuation", "wordChoice", "style"],
@@ -31,19 +31,26 @@ enum ExplainCall {
       schema: schema)
   }
 
-  /// Reasons by change number; unknown numbers are dropped.
-  static func parse(_ output: String, diff: TextDiff) throws -> [Int: Explanation] {
+  /// The diff with the changes Explain gave one reason joined, where they follow each other on
+  /// one line, and the reasons by the new change numbers. Unknown numbers are dropped, and a
+  /// number in two items counts in the first (04 §4.4).
+  static func parse(_ output: String, diff: TextDiff) throws -> (TextDiff, [Int: Explanation]) {
     struct Item: Decodable {
-      let id: Int
+      let ids: [Int]
       let category: Explanation.Category
       let reason: String
     }
     struct Result: Decodable { let items: [Item] }
-    let ids = Set(diff.changes.map(\.id))
     let items = try JSONDecoder().decode(Result.self, from: Data(output.utf8)).items
-    return Dictionary(
-      items.filter { ids.contains($0.id) }
-        .map { ($0.id, Explanation(category: $0.category, reason: $0.reason)) },
-      uniquingKeysWith: { first, _ in first })
+    var unclaimed = Set(diff.changes.map(\.id))
+    var explained: [(run: [Int], reason: Explanation)] = []
+    for item in items {
+      let ids = item.ids.filter { unclaimed.remove($0) != nil }
+      let reason = Explanation(category: item.category, reason: item.reason)
+      explained += diff.runs(of: ids).map { ($0, reason) }
+    }
+    let (joined, numbers) = diff.joining(explained.map(\.run))
+    let reasons = explained.compactMap { run, reason in numbers[run[0]].map { ($0, reason) } }
+    return (joined, Dictionary(reasons, uniquingKeysWith: { first, _ in first }))
   }
 }

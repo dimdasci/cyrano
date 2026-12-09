@@ -8,6 +8,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+### Changed
+
+- The panel keeps the text you checked at the top, as "Original text", so every version has the
+  text it came from above it.
+- When a version changes 40% or more of the words, such as a message rewritten in the dialog, its
+  card shows the new text plainly and says "Rewritten", without marks, a list of changes or
+  reasons. Smaller edits show what changed, as before.
+- In the text of a card the fill runs only under the new words; the struck-through words keep the
+  line alone, so the corrected wording is easier to read.
+- The panel is a little wider.
+- About Cyrano is tidier: everything is centered, the author and the license show once, it tells
+  where the name comes from, and Source Code and Documentation open in the browser.
+
+### Fixed
+
+- Two edits on both sides of one unchanged word no longer merge into one change when they fix
+  different things: each has its own reason and its own ✕. The parts of one rephrasing, such as
+  "Tell me" → "Please let me know", still become one change once the reasons arrive.
+- In Russian and Spanish the English variants in the language pop-up have short names,
+  «Английский (UK)» and «Inglés (R. U.)».
+- In Russian the pop-ups at the top of the panel fit with their usual margins.
+
 ## [0.14.0] - 2026-11-21
 
 Cyrano now speaks Spanish and Russian as well as English, and you can pick its language in

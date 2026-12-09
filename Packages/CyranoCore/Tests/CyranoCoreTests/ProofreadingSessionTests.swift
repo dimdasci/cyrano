@@ -39,7 +39,7 @@ extension ModelCall {
 /// Answers Fix calls from a queue, reads context with a fixed answer and explains with a fixed
 /// answer: by default change 1 is grammar.
 final class FakeEngine: CorrectionEngine {
-  static let grammarReason = #"{"items":[{"id":1,"category":"grammar","reason":"Tense."}]}"#
+  static let grammarReason = #"{"items":[{"ids":[1],"category":"grammar","reason":"Tense."}]}"#
 
   private struct State {
     var fixes: [FakeFix]
@@ -196,12 +196,12 @@ final class FakeEngine: CorrectionEngine {
     #expect(engine.calls.count == 1)
   }
 
-  /// Checks "I has a cat." and asks for two cats.
+  /// Checks "I has a cat." and asks for a black cat.
   func afterEditRequest() async -> (ProofreadingSession, FakeEngine) {
-    let engine = FakeEngine(fixes: ["I have a cat.", "I have two cats."])
+    let engine = FakeEngine(fixes: ["I have a cat.", "I have a black cat."])
     let session = session(engine)
     await session.check()
-    await session.send("make it two cats")
+    await session.send("make it a black cat")
     return (session, engine)
   }
 
@@ -210,7 +210,7 @@ final class FakeEngine: CorrectionEngine {
     let numbers: [Int] = session.versions.map(\.number)
     let changes: [[String]] = session.versions.last?.diff?.changes.map(\.words) ?? []
     #expect(numbers == [1, 2])
-    #expect(changes == [["a cat.", "two cats."]])
+    #expect(changes == [["", "black"]])
   }
 
   @Test func editRequestSendsTheDialogSoFar() async {
@@ -220,7 +220,7 @@ final class FakeEngine: CorrectionEngine {
     let roles: [ChatMessage.Role] = input.map(\.role)
     #expect(roles == [.user, .assistant, .user])
     #expect(texts[1] == #"{"kind":"version","version":1,"text":"I have a cat."}"#)
-    #expect(texts[2] == "make it two cats")
+    #expect(texts[2] == "make it a black cat")
   }
 
   /// Until the reply says it's a version, the turn waits as a reply; then it streams as a card.

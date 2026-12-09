@@ -19,6 +19,8 @@ struct FeedView: View {
         VStack(alignment: .leading, spacing: 10) {
           if session.feed.isEmpty {
             TextToCheck(model: model, session: session)
+          } else {
+            OriginalText(model: model, text: session.original)
           }
           ForEach(session.feed) { item in
             row(item)
@@ -92,6 +94,23 @@ private struct TextToCheck: View {
   /// Context may still be read while the user fixes the text; a running check freezes it.
   private var isChecking: Bool {
     if case .checking = session.activity { true } else { false }
+  }
+}
+
+/// The checked text stays above Version 1, so every version has the text it came from above it
+/// (05 §2.4).
+private struct OriginalText: View {
+  let model: PanelModel
+  let text: String
+
+  var body: some View {
+    Card(title: "Original text") {
+      SelectableText(
+        text: DiffText.plain(text), layout: nil, label: String(localized: "Original text")
+      ) { selection in
+        TermDictionary.term(fromSelection: selection).map(model.selectionItem)
+      }
+    }
   }
 }
 

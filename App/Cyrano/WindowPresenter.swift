@@ -53,16 +53,34 @@ final class WindowPresenter: NSObject, NSWindowDelegate {
   }
 }
 
+/// The credits of the standard About panel, centered like the rest of it: where the name comes
+/// from, then the links. The panel shows the author and the license once, in the copyright line
+/// under them (05 §4).
 enum AboutCredits {
   static var text: NSAttributedString {
-    let lines = [
-      String(localized: "Author: \("Dim Kharitonov")"),
-      String(localized: "License: \("MIT")"),
-      String(localized: "Source: \("github.com/dimdasci/cyrano")"),
-      String(localized: "Docs: \("dimdasci.github.io/cyrano")"),
+    let centered = NSMutableParagraphStyle()
+    centered.alignment = .center
+    // The label color at 60% reads as secondary and keeps 4.5:1 on the window, where the system's
+    // secondary label color falls below it (05 §7).
+    let body: [NSAttributedString.Key: Any] = [
+      .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
+      .foregroundColor: NSColor.labelColor.withAlphaComponent(0.6),
+      .paragraphStyle: centered,
     ]
-    return NSAttributedString(
-      string: lines.joined(separator: "\n"),
-      attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.labelColor])
+    let name = String(
+      localized:
+        "Named after Cyrano de Bergerac, who wrote letters for Christian and helped him say it beautifully."
+    )
+    let credits = NSMutableAttributedString(string: name + "\n\n", attributes: body)
+    let links = [
+      (String(localized: "Source Code"), "https://github.com/dimdasci/cyrano"),
+      (String(localized: "Documentation"), "https://dimdasci.github.io/cyrano"),
+    ]
+    for (index, (title, url)) in links.enumerated() {
+      if index > 0 { credits.append(NSAttributedString(string: " · ", attributes: body)) }
+      credits.append(
+        NSAttributedString(string: title, attributes: body.merging([.link: url]) { $1 }))
+    }
+    return credits
   }
 }

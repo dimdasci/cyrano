@@ -5,6 +5,9 @@ enum Prompts {
   static let explain = """
     You explain corrections to the author of the text.
     For each numbered change, write one short reason, at most 12 words.
+    When several changes are parts of one rephrasing, return them as one item with all their \
+    numbers and one reason. Changes that fix different things are separate items, even next to \
+    each other.
     Name the rule when there is one, for example: subject-verb agreement, article, preposition, \
     tense, spelling.
     Use category "style" only when the original was correct and the change is a matter of taste.

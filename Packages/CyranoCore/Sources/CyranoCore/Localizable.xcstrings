@@ -630,13 +630,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inglés (Reino Unido)"
+            "value" : "Inglés (R. U.)"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Английский (Великобритания)"
+            "value" : "Английский (UK)"
           }
         }
       }
@@ -652,7 +652,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Английский (США)"
+            "value" : "Английский (US)"
           }
         }
       }
@@ -893,6 +893,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Переписать"
+          }
+        }
+      }
+    },
+    "Rewritten" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reescrito"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переписано"
           }
         }
       }
@@ -1191,6 +1207,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Версия %lld, изменения не нужны"
+          }
+        }
+      }
+    },
+    "Version %lld, rewritten" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión %lld, reescrita"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версия %lld, переписана"
           }
         }
       }

@@ -41,7 +41,8 @@ struct VersionCard: View {
   }
 
   @ViewBuilder private var summaryButton: some View {
-    if case .translation = version.edit {
+    if version.diff == nil {
+      // A translation or a rewrite: the text alone, with no changes to list.
       Text(version.summary).foregroundStyle(.secondary)
     } else if version.changes.isEmpty {
       Text("✓ " + version.summary).foregroundStyle(.secondary)
@@ -133,17 +134,20 @@ extension Version {
   fileprivate var changes: [Change] { diff?.changes ?? [] }
 }
 
-/// Removed words struck through and dimmed; each change's whole block carries its mark (`ChangeMark`).
-/// Every text keeps 4.5:1 against its background. A translation is shown as plain text.
+/// Removed words struck through and dimmed; each change's whole block carries its line, and its new
+/// words its fill (`ChangeMark`). Every text keeps 4.5:1 against its background. A translation, a
+/// rewrite and the original text are shown as plain text.
 enum DiffText {
-  private static let plain: [NSAttributedString.Key: Any] = [
+  private static let plainAttributes: [NSAttributedString.Key: Any] = [
     .font: NSFont.systemFont(ofSize: 14), .foregroundColor: NSColor.labelColor,
   ]
 
+  static func plain(_ text: String) -> NSAttributedString {
+    NSAttributedString(string: text, attributes: plainAttributes)
+  }
+
   static func attributed(_ version: Version, layout: DiffLayout?) -> NSAttributedString {
-    guard let layout else {
-      return NSAttributedString(string: version.text, attributes: plain)
-    }
+    guard let layout else { return plain(version.text) }
     let result = NSMutableAttributedString()
     for piece in layout.pieces {
       result.append(NSAttributedString(string: piece.text, attributes: attributes(piece, version)))
@@ -151,19 +155,26 @@ enum DiffText {
     return result
   }
 
-  /// A change's removed words, the space and its added words carry its mark as one block. Removed
-  /// words are struck through in the label color at 60%, where the system's secondary label color
-  /// gives 3.95:1 on the light card.
+  /// A change's removed words, the space and its added words carry its line as one block; only the
+  /// added words carry the fill, so the eye finds the new wording first. Removed words are struck
+  /// through in the label color at 60%, where the system's secondary label color gives 3.95:1 on
+  /// the light card.
   private static func attributes(_ piece: DiffLayout.Piece, _ version: Version)
     -> [NSAttributedString.Key: Any]
   {
-    guard let change = piece.change else { return plain }
-    let marked = plain.merging(ChangeMark.text(version.kind(of: change))) { $1 }
-    guard case .removed = piece.kind else { return marked }
-    return marked.merging([
-      .strikethroughStyle: NSUnderlineStyle.single.rawValue,
-      .foregroundColor: NSColor.labelColor.withAlphaComponent(0.6),
-    ]) { $1 }
+    switch piece.kind {
+    case .same:
+      return plainAttributes
+    case .gap(let change):
+      return plainAttributes.merging(ChangeMark.line(version.kind(of: change))) { $1 }
+    case .added(let change):
+      return plainAttributes.merging(ChangeMark.text(version.kind(of: change))) { $1 }
+    case .removed(let change):
+      return plainAttributes.merging(ChangeMark.line(version.kind(of: change))) { $1 }.merging([
+        .strikethroughStyle: NSUnderlineStyle.single.rawValue,
+        .foregroundColor: NSColor.labelColor.withAlphaComponent(0.6),
+      ]) { $1 }
+    }
   }
 
   /// A row of the list of changes: `before → after` with the change's line under it.

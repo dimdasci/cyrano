@@ -182,7 +182,8 @@ public final class ProofreadingSession {
   private func addVersion(_ text: String, origin: Version.Origin) async {
     let previous = latestText
     let version = Version(
-      number: versions.count + 1, text: text, edit: edit(from: previous, to: text), origin: origin)
+      number: versions.count + 1, text: text, edit: Version.Edit(from: previous, to: text),
+      origin: origin)
     feed.append(.version(version))
     activity = .idle
     retry = nil
@@ -191,28 +192,20 @@ public final class ProofreadingSession {
     await explain(version, diff: diff, old: previous)
   }
 
-  private func edit(from previous: String, to text: String) -> Version.Edit {
-    if let language = Language.translation(from: previous, to: text) {
-      return .translation(into: language)
-    }
-    let diff = TextDiff(old: previous, new: text)
-    return .corrections(diff, diff.changes.isEmpty ? .ready([:]) : .pending)
-  }
-
   private func explain(_ version: Version, diff: TextDiff, old: String) async {
-    var explanations = Version.Explanations.unavailable
+    var edit = Version.Edit.corrections(diff, .unavailable)
     let instructions =
       prompts.text(.explainChanges) + "\n" + Prompts.reasons(in: InterfaceLanguage.current)
     let call = ExplainCall.call(
       model: models.explanations, instructions: instructions, old: old, diff: diff)
     if let output = try? await run(call),
-      let parsed = try? ExplainCall.parse(output, diff: diff)
+      let (joined, reasons) = try? ExplainCall.parse(output, diff: diff)
     {
-      explanations = .ready(parsed)
+      edit = .corrections(joined, .ready(reasons))
     }
     guard let index = feed.firstIndex(of: .version(version)) else { return }
     var updated = version
-    updated.edit = .corrections(diff, explanations)
+    updated.edit = edit
     feed[index] = .version(updated)
   }
 

@@ -35,6 +35,9 @@ public struct Version: Hashable, Sendable {
     /// The previous text in another language, by its code ("de"): a word diff would mark every
     /// word as an error.
     case translation(into: String)
+    /// A text with 40% or more of its words new: a diff of it can't be read, and its parts can't
+    /// be rejected one by one.
+    case rewrite
   }
 
   public let number: Int
@@ -45,6 +48,24 @@ public struct Version: Hashable, Sendable {
   public var diff: TextDiff? {
     guard case .corrections(let diff, _) = edit else { return nil }
     return diff
+  }
+}
+
+extension Version.Edit {
+  /// From this share of new words on, a version is a rewrite (04 §2).
+  static let rewriteShare = 0.4
+
+  /// How a version from the model relates to the text before it, whatever made it: another
+  /// language, a rewrite or corrections.
+  init(from previous: String, to text: String) {
+    if let language = Language.translation(from: previous, to: text) {
+      self = .translation(into: language)
+    } else if newWordShare(of: text, against: previous) >= Self.rewriteShare {
+      self = .rewrite
+    } else {
+      let diff = TextDiff(old: previous, new: text)
+      self = .corrections(diff, diff.changes.isEmpty ? .ready([:]) : .pending)
+    }
   }
 }
 

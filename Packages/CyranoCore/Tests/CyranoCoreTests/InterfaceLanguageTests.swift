@@ -60,6 +60,24 @@ func speaking<T>(_ preferences: String..., body: () throws -> T) rethrows -> T {
     #expect(russian == "Версия 1, переведена на немецкий")
   }
 
+  @Test func aRewriteSaysSoInTheInterfaceLanguage() {
+    let rewrite = Version(number: 2, text: "", edit: .rewrite, origin: .request)
+    let russian: String = speaking("ru") { rewrite.summary }
+    let spanish: String = speaking("es") { rewrite.announcement }
+    #expect(russian == "Переписано")
+    #expect(spanish == "Versión 2, reescrita")
+  }
+
+  /// The English variants keep the short form of the English names, so the language pop-up stays
+  /// narrow in every language (bug 6).
+  @Test func theEnglishVariantsHaveShortNames() {
+    let variants: [OutputLanguage] = [.englishUS, .englishUK]
+    let spanish: [String] = speaking("es") { variants.map(\.title) }
+    let russian: [String] = speaking("ru") { variants.map(\.title) }
+    #expect(spanish == ["Inglés (EE. UU.)", "Inglés (R. U.)"])
+    #expect(russian == ["Английский (US)", "Английский (UK)"])
+  }
+
   @Test func aChangeRowSpeaksTheInterfaceLanguage() {
     let reason = Explanation(category: .grammar, reason: "Время глагола.")
     let row: String = speaking("ru") {
