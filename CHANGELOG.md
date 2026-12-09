@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [0.15.0] - 2026-12-09
 
+Cards are easier to read: a rewritten text shows plainly, the corrected words stand out, and each edit has its own reason and ✕.
+
 ### Changed
 
 - The panel keeps the text you checked at the top, as "Original text", so every version has the
