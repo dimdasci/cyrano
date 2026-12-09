@@ -44,14 +44,14 @@ extension ModelCall {
 
   /// Reads the context, checks, asks a question and asks for a change.
   private func dialog(with models: ModelChoice) async -> FakeEngine {
-    let engine = FakeEngine(fixes: ["I have a cat.", .answer("Yes."), "I have two cats."])
+    let engine = FakeEngine(fixes: ["I have a cat.", .answer("Yes."), "I have a black cat."])
     let session = ProofreadingSession(
       original: "I has a cat.", options: CheckOptions(), models: models, engine: engine,
       dictionary: dictionary())
     await session.readContext(from: imageA)
     await session.check()
     await session.send("Is it polite?")
-    await session.send("two cats")
+    await session.send("a black cat")
     return engine
   }
 

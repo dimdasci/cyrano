@@ -108,8 +108,11 @@ struct AXElement: Hashable {
   func hash(into hasher: inout Hasher) { hasher.combine(CFHash(element)) }
 }
 
+/// Without tooltips: a tooltip under the pointer is listed as an untitled AXHelpTag before the
+/// window it belongs to (2026-12-09, after a click left the pointer on a pop-up button).
 func windows() -> [AXUIElement] {
-  attribute(application(), "AXWindows") as? [AXUIElement] ?? []
+  let all = attribute(application(), "AXWindows") as? [AXUIElement] ?? []
+  return all.filter { role($0) != "AXHelpTag" }
 }
 
 func role(_ element: AXUIElement) -> String { string(element, "AXRole") }

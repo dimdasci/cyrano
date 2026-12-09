@@ -7,8 +7,8 @@ public import Foundation
 /// VoiceOver reads the version's own text, without the removed words, so the card maps its text
 /// ranges between the two.
 public struct DiffLayout: Sendable {
-  /// Each piece of a change carries it: the card marks the removed words, the space and the added
-  /// words as one block.
+  /// Each piece of a change carries it: the card draws the change's line under the removed words,
+  /// the space and the added words as one block, and its fill under the added words.
   public enum Kind: Hashable, Sendable {
     case same
     case removed(Change)
@@ -20,14 +20,6 @@ public struct DiffLayout: Sendable {
   public struct Piece: Hashable, Sendable {
     public let text: String
     public let kind: Kind
-
-    /// The change this piece belongs to; nil for unchanged text.
-    public var change: Change? {
-      switch kind {
-      case .same: nil
-      case .removed(let change), .gap(let change), .added(let change): change
-      }
-    }
   }
 
   /// What the card shows, in order.

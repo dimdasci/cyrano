@@ -24,15 +24,16 @@ They grew out of Apple's recommendations for small models (WWDC25 248) and runs 
 ```
 text ──► [Fix] ──► new version ──► [local word diff] ──► changes
                                                    │
-                                       [Explain] ◄─┘ (change numbers → category + reason)
+                                       [Explain] ◄─┘ (change numbers → groups, category + reason)
 ```
 
 0. Context — before the first check, if the text was taken from an app window: a separate call to the context-reading model (02 M1, `gpt-6.1-terra` by default) with the window screenshot and the user's text returns, by a schema, who the conversation is with, the language, what it's about, the format, the style and how formal it is (§4.5). The lines go into the Context field, and the conversation language into the language pop-up if the user hasn't chosen one; from there it goes to Fix as the CONTEXT block (§4.2). The screenshot itself doesn't go to Fix.
 1. Fix — a dialog. The history is kept in the app and sent whole in `input` on every turn. It replies by a schema, `{kind, text}`, streamed; the first check and a recheck can only reply with a version.
-2. Diff — word-level LCS; adjacent changes (separated by ≤ 1 unchanged word) are merged, but never across a line break: a change stays within one line, so it doesn't join the end of one paragraph or list item to the start of the next. Spaces compare by the line breaks they hold, so a changed space alone is no change, and a space dropped before a blank line doesn't join the paragraphs around it. The highlighting is always exact.
-3. Explain — a separate call with `text.format = json_schema`. It can run after the text is shown: the explanations load afterwards.
+2. Diff — word-level LCS, cut into the smallest edits: edits with only spaces between them are one change, and every kept word separates changes. A change never spans a line break, so it doesn't join the end of one paragraph or list item to the start of the next. Spaces compare by the line breaks they hold, so a changed space alone is no change, and a space dropped before a blank line doesn't join the paragraphs around it. The highlighting is always exact. The diff doesn't guess which edits belong together: Explain does (step 3). Before, changes one word apart always merged; in the eval runs that joined separate fixes in about two of three such pairs (`yes` → `yes,` with `noted` → `noticed`), and Explain gave the pair one reason (decided 2026-12-09, bug 9).
+3. Explain — a separate call with `text.format = json_schema`. It can run after the text is shown: the explanations load afterwards. An item of the answer covers one change or several that are parts of one rephrasing (§4.4). The app checks the groups at the boundary: changes that follow each other on one line, with no other change between them, become one change together with the words between them; changes of one item that are far apart (the same typo in two places) stay apart and each gets the item's reason. Unknown numbers are dropped, and a number in two items counts in the first. The joined diff is the version's diff from then on, numbered again: the card, the list, ✕ and Never Change work with it. Until the reasons arrive, and when Explain fails, the card shows the smallest edits.
 4. A dialog turn: one Fix call over the whole dialog → an answer, or a new version → diff and Explain against the previous version.
 5. Translation. If the main language of the new version differs from the previous one's (NaturalLanguage, confidence > 0.8 for both texts), it's a translation: no diff and no Explain, the card shows the text without highlighting and the label "Translated to German". A word-by-word diff of a translation would mark every word as an error. Short and mixed texts without a confident language detection count as an edit.
+6. Rewrite. If 40% or more of the new version's words are new against the previous text, it's a rewrite: no diff and no Explain, the card shows the text without highlighting and the label "Rewritten" (decided 2026-12-09, bug 10). A word diff of a rewrite marks almost every word, and its parts can't be rejected one by one. The share is the new version's words that the previous text doesn't have in the same order (the LCS of the two word lists), divided by the new version's words; words compare without case and without the punctuation at their edges, so a comma or a capital letter doesn't make a word new, and removed words don't count, so a shorter version keeps its diff. The rule is the same for a check, a recheck and a dialog version; a version made by rejecting a change always shows its diff. On the eval runs of package 21 (78 cases, three models, three runs) the checks of ordinary text stay below 40%; the highest are `dictionary-02` (`We deployed new version on dev env yesterday, it work fine so far`, 27–41%, so some runs show it as a rewrite) and Friendly on a short text (`tone-02`, 25–43%). Dialog versions that rewrite the message for someone are at 48–65%, and the rewrite that started bug 10 at 80%; a translation is caught before, by its language.
 
 ## 3. The engine
 
@@ -157,6 +158,7 @@ Instructions:
 ```
 You explain corrections to the author of the text.
 For each numbered change, write one short reason, at most 12 words.
+When several changes are parts of one rephrasing, return them as one item with all their numbers and one reason. Changes that fix different things are separate items, even next to each other.
 Name the rule when there is one, for example: subject-verb agreement, article, preposition, tense, spelling.
 Use category "style" only when the original was correct and the change is a matter of taste.
 A convention that some style guides require and others don't is a matter of taste: use "style" and explain the change as a choice, not as a rule.
@@ -176,7 +178,7 @@ Changes:
 2. ...
 ```
 
-Schema (`text.format`, `strict: true`): `{ items: [{ id: integer, category: "grammar" | "spelling" | "punctuation" | "wordChoice" | "style", reason: string }] }`.
+Schema (`text.format`, `strict: true`): `{ items: [{ ids: [integer], category: "grammar" | "spelling" | "punctuation" | "wordChoice" | "style", reason: string }] }`.
 
 ### 4.5 Context from a screenshot
 
@@ -335,7 +337,7 @@ What doesn't hold:
 - `two times` → `twice` (`meaning-02`, where the original is correct) is `wordChoice` for Terra and Luna in 2 of 3 runs.
 - `data are` is `grammar` for Luna in 2 of 3 runs.
 - Single mislabels that come and go between runs: Sol once called adding `clarifying` (`real-06`) `style`; Luna once mislabelled `dashboards sketches` → `dashboard sketches` (`real-09`) and once `only use dashboards`.
-- The reason for a long merged change can describe only part of it (`22 to 23 for update, sorry for` → … "Add the article"). Changes one word apart merge by design (§2), so this isn't graded as an error.
+- The reason for a long merged change can describe only part of it (`22 to 23 for update, sorry for` → … "Add the article"). These runs were made when the diff merged changes one word apart; since 2026-12-09 Explain groups them (§2), and the grouping instruction hasn't been through the eval. It isn't graded as an error.
 - Terra's p90 varies with the server: its slow calls take the same tokens as the fast ones, so its times in the table may read high.
 
 Tried and dropped:

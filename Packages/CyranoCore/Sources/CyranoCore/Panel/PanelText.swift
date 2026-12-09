@@ -21,11 +21,13 @@ public enum ChangeKind: Sendable {
 }
 
 extension Version {
-  /// The summary line of the card: "5 fixes · 1 style suggestion", "Explaining…".
+  /// The summary line of the card: "5 fixes · 1 style suggestion", "Explaining…", "Rewritten".
   public var summary: String {
     switch edit {
     case .translation(let language):
       return localized("Translated to \(InterfaceLanguage.current.name(of: language))")
+    case .rewrite:
+      return localized("Rewritten")
     case .corrections(let diff, _) where diff.changes.isEmpty:
       return localized("No changes needed")
     case .corrections(_, .pending):
@@ -66,6 +68,8 @@ extension Version {
     switch edit {
     case .translation(let language):
       localized("Version \(number), translated to \(InterfaceLanguage.current.name(of: language))")
+    case .rewrite:
+      localized("Version \(number), rewritten")
     case .corrections(let diff, _) where diff.changes.isEmpty:
       localized("Version \(number), no changes needed")
     case .corrections(let diff, _):

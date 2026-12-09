@@ -151,6 +151,8 @@ private struct ReportWriter {
     switch edit {
     case .translation(let language):
       return "Translated to \(language)"
+    case .rewrite:
+      return "Rewritten"
     case .corrections(let diff, let explanations):
       if diff.changes.isEmpty { return "No changes" }
       let reasons: [Int: Explanation]

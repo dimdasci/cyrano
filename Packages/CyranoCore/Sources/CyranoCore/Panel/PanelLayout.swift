@@ -4,7 +4,9 @@
 public import CoreGraphics
 
 public struct PanelLayout: Sendable {
-  public static let width: CGFloat = 520
+  /// The header row fits with its margins in every interface language: the widest is Russian,
+  /// with "Английский (US)" and the Accessibility warning, 570 pt.
+  public static let width: CGFloat = 576
   /// Gap between the panel and the text field.
   static let gap: CGFloat = 8
 

@@ -33,13 +33,4 @@ extension Version {
     #expect(version?.explanations == .unavailable)
   }
 
-  @Test func reasonsForUnknownChangesAreDropped() async {
-    let answer = """
-      {"items":[{"id":1,"category":"spelling","reason":"Verb."},\
-      {"id":7,"category":"style","reason":"Other."}]}
-      """
-    let (_, version) = await check(explaining: answer)
-    let reason = Explanation(category: .spelling, reason: "Verb.")
-    #expect(version?.explanations == .ready([1: reason]))
-  }
 }

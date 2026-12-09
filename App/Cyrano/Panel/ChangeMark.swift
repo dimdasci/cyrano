@@ -6,8 +6,8 @@ import CyranoCore
 
 /// A thick underline, solid green for an error and dashed blue for style: the line type tells
 /// them apart without color. Until the category is known, the line is solid graphite. In the text a
-/// fill a few steps lighter than the line shows where the change is, light enough for the text on
-/// it, struck-through words too, to keep 4.5:1.
+/// fill a few steps lighter than the line runs under a change's new words, light enough for the
+/// text on it to keep 4.5:1; its struck-through words have the line alone.
 enum ChangeMark {
   /// The line under a change, drawn by AppKit: SwiftUI's underline has no thickness.
   static func line(_ kind: ChangeKind) -> [NSAttributedString.Key: Any] {
@@ -19,7 +19,7 @@ enum ChangeMark {
     return [.underlineStyle: pattern.rawValue, .underlineColor: color(kind)]
   }
 
-  /// The line and the fill, for a change's block in the text: its removed and added words.
+  /// The line and the fill, for a change's new words in the text.
   static func text(_ kind: ChangeKind) -> [NSAttributedString.Key: Any] {
     line(kind).merging([.backgroundColor: color(kind).withAlphaComponent(0.16)]) { $1 }
   }

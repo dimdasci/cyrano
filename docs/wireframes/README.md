@@ -29,9 +29,9 @@ Sync rule: edits are made on the canvas, then the sources are copied here, and [
 
 A wireframe is a sketch; we take its structure and texts and leave pixel-exact copying aside. When implementing:
 
-- Colors are system ones, instead of the hex values from the wireframe: panel background `windowBackgroundColor`, cards `controlBackgroundColor`, secondary text `secondaryLabelColor`, separators `separatorColor`, accent `accentColor`. Diff marks are in 05 §2.4: a thick underline, solid green for errors and dashed blue for style (solid graphite until the category is known), with a light fill, both under the whole changed block, its struck-through and its new words; removed text is struck through in the label color at 60%.
+- Colors are system ones, instead of the hex values from the wireframe: panel background `windowBackgroundColor`, cards `controlBackgroundColor`, secondary text `secondaryLabelColor`, separators `separatorColor`, accent `accentColor`. Diff marks are in 05 §2.4: a thick underline, solid green for errors and dashed blue for style (solid graphite until the category is known) under the whole changed block, its struck-through and its new words, and a light fill under its new words alone; removed text is struck through in the label color at 60%.
 - Controls are standard: pop-up buttons in the header (05 §2.3), `Toggle` (switches in Settings), `Form` with the `.grouped` style (Settings), `Table` (dictionary), `TextEditor` (dialog field, Context, prompt editor), `KeyboardShortcuts.Recorder` (keyboard shortcuts).
-- Sizes are regular system ones: controls 22 pt high, Settings rows 40–44 pt, panel width 520–560 pt, version text font 14 pt, everything else 13 pt system.
+- Sizes are regular system ones: controls 22 pt high, Settings rows 40–44 pt, panel width 576 pt, version text font 14 pt, everything else 13 pt system.
 - Texts are copied from the wireframe as they are (they're already in title case / sentence case per the HIG, 05-ui §6).
 - Behavior comes from 05-ui: the interactivity in the wireframe's JS only imitates it.
 

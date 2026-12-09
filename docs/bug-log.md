@@ -2,6 +2,63 @@
 
 Bugs the user found in a released version, newest first. Each bug has what the user saw, what they expected and a hypothesis about the cause. A hypothesis is the current understanding: it's checked and confirmed before the fix.
 
+## 0.14.0 (2026-11-21)
+
+### 6. The Russian name of British English is too long
+
+What the user saw: with the interface in Russian, the panel's language pop-up lists «Английский (Великобритания)». The name is the longest item in the menu by far and reads heavily next to «Английский (США)». Screenshot: `evals/private/bug-log/6-language-menu-ru.png`.
+
+Expected: the English variants have short names in every interface language. In Russian, «Английский (UK)» or a similar short form.
+
+Hypothesis: the Core String Catalog (Packages/CyranoCore/Sources/CyranoCore/Localizable.xcstrings) translates "English (UK)" with the full country name: «Английский (Великобритания)» in Russian and "Inglés (Reino Unido)" in Spanish. The English source uses the short form, and the translations didn't keep it.
+
+### 7. The header row doesn't fit the panel in Russian
+
+What the user saw: with the interface in Russian, the row of pop-ups at the top of the panel touches the left edge of the window: «Сообщение» has no margin before it. The row looks wider than the window. Screenshot: `evals/private/bug-log/6-language-menu-ru.png`, the same as bug 6.
+
+Expected: the header row fits the panel with its usual margins in every interface language. The panel can be a little wider than now.
+
+Hypothesis: the panel has a fixed width, `PanelLayout.width` = 520 (Packages/CyranoCore/Sources/CyranoCore/Panel/PanelLayout.swift). It was chosen for the English labels. The Russian labels and the long language name from bug 6 make the row wider than 520, and SwiftUI centers the overflowing row and cuts both edges.
+
+### 8. The fill under struck-through words makes the card noisy
+
+What the user saw: in the card, the fill runs under the whole change, the struck-through old words and the new words together. With several changes in a sentence, half the text is filled, and the new wording is hard to pick out. Screenshot: `evals/private/bug-log/8-struck-fill.png`.
+
+Expected: the struck-through words keep the change's underline and have no fill. The fill stays only under the new words, so the eye finds the corrected text first.
+
+Hypothesis: this follows the decision in bug 2, "the line and a fill … run under the whole changed block, the struck-through old words and the new words together". `VersionCard.attributes` (App/Cyrano/Panel/VersionCard.swift) gives every piece of a change `ChangeMark.text`, the line and the fill, and adds the strikethrough to the removed piece on top.
+
+### 9. Two changes merge into one
+
+What the user saw: in Spanish, Version 1 changed «piensa una persona» to «por favor, piensa en una persona». The list showed one change, `piensa → por favor, piensa en`, with one reason that covers both: the grammar of «pensar en» and «por favor» added for politeness. The grammar fix and the politeness can't be rejected one without the other. Screenshot: `evals/private/bug-log/9-merged-changes.png`.
+
+Expected: edits with different reasons are separate changes, each with its own mark, reason and ✕. Here «por favor,» is a style change and «en» an error.
+
+Hypothesis: TextDiff merges changes separated by at most one unchanged word (Packages/CyranoCore/Sources/CyranoCore/Diff/TextDiff.swift). Adding «por favor,» and adding «en» are two insertions around the unchanged «piensa», so they become one change. Explain then gets one change and writes one reason for it.
+
+### 10. A rewritten text is shown as a diff
+
+What the user saw: in the dialog, the user asked to rewrite the message so a colleague understands the question. Version 2 rewrote most of the text. The card showed it word by word: almost every word underlined and filled, struck-through sentences between the new ones. The list split it into three style suggestions, each a long block of old and new text cut at words that happened to match, with reasons such as "Se opta por una pregunta inicial más específica sobre Lambda". The new text couldn't be read, the blocks meant nothing, and ✕ on one of them would leave a mix of old and new sentences. Screenshot: `evals/private/bug-log/10-explained-rewrite.webp`.
+
+Expected:
+- The feed keeps the text the user checked as its first card, "Original text", above Version 1 and the dialog. Every version has the text it came from above it.
+- When less than 40% of a version's words changed, the card shows the diff, the list of changes and their reasons, as now. A small edit asked for in the dialog, such as "make it more polite", shows what made it more polite.
+- When 40% or more changed, the card shows the new text plainly, with no marks, list, ✕ or reasons, and its summary line says "Rewritten". VoiceOver says the version is rewritten.
+- The rule is the same whatever made the version: a check, a recheck or the dialog.
+
+Hypothesis: the card shows a word diff for every version except a translation (`Version.Edit` in Packages/CyranoCore/Sources/CyranoCore/Session/Feed.swift), however much of the text changed, and `ProofreadingSession.addVersion` runs Explain on every such diff. The card "Text to check" shows only while the feed is empty (App/Cyrano/Panel/FeedView.swift), so after Version 1 the checked text is on screen only as the struck-through words of that version.
+
+### 11. The About window looks unfinished
+
+What the user saw: the About window centers the icon, the name, the version and the copyright, and puts the credits between them as a left-aligned block of "Label: value" lines in small type. The license is there twice, "Licencia: MIT" in the credits and "Licencia MIT" in the copyright. The source and the docs are plain text. Next to the system's About This Mac, the window looks thrown together. Screenshot: `evals/private/bug-log/11-about-es.png`.
+
+Expected:
+- The window is as tidy as the system's About This Mac: everything centered, one clear order from the name down, secondary text in the secondary color, each fact once.
+- The source and the docs are links that open in the browser.
+- The window tells where the name comes from, in one or two sentences: Cyrano de Bergerac wrote letters for Christian, so he literally helped another person say it beautifully.
+
+Hypothesis: `AboutCredits` (App/Cyrano/WindowPresenter.swift) builds the credits as plain lines with no paragraph style, so the standard About panel shows them left-aligned, in `labelColor`, 11 pt, while it centers everything else. The license line repeats `NSHumanReadableCopyright` (App/Cyrano/InfoPlist.xcstrings), which the panel shows under the credits. The lines carry no `.link` attribute.
+
 ## 0.12.0 (2026-11-08)
 
 ### 5. A change marked as an error turns into style
